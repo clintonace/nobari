@@ -6,6 +6,8 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
+use Livewire\Mechanisms\HandleRequests\HandleRequests;
 use Illuminate\Support\ServiceProvider;
 use Mcamara\LaravelLocalization\Traits\LoadsTranslatedCachedRoutes;
 
@@ -30,9 +32,36 @@ class AppServiceProvider extends ServiceProvider
         // language (the slugs differ); load the one for this request's language.
         // Plain `route:cache` / `optimize` would 404 the localised pages: use
         // `php artisan site:optimize` in production.
-        RouteServiceProvider::loadCachedRoutesUsing(fn () => $this->loadCachedRoutes());
+        RouteServiceProvider::loadCachedRoutesUsing(function () {
+            $this->loadCachedRoutes();
+            $this->useCachedLivewireUpdateRoute();
+        });
 
         $this->configureRateLimits();
+    }
+
+    /**
+     * Livewire boots before the cached routes load, finds no update route and
+     * registers its own default one at /livewire-…/update. With cached routes
+     * routes/web.php never runs, so its setUpdateRoute() call (the /en or /de
+     * prefixed endpoint) never replaces that default, and every Livewire
+     * request on a public page (form steps, CV upload) answers 404.
+     * Once the cached routes have loaded, point Livewire at the cached
+     * `livewire.update` route: /en/… or /de/… on public pages, the plain
+     * endpoint on admin pages.
+     */
+    private function useCachedLivewireUpdateRoute(): void
+    {
+        // Registered after loadCachedRoutes(), so it runs after the cached
+        // route file has been required.
+        $this->app->booted(function () {
+            $route = collect(Route::getRoutes()->getRoutes())
+                ->first(fn ($route) => $route->getName() === 'livewire.update');
+
+            if ($route) {
+                app(HandleRequests::class)->setUpdateRoute(fn () => $route);
+            }
+        });
     }
 
     /**
