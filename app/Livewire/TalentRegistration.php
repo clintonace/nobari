@@ -93,6 +93,13 @@ class TalentRegistration extends Component
      */
     public const CV_SESSION = 'talent.cv_upload';
 
+    /**
+     * Session key: the submission the thanks page's "Resend the email" button
+     * resends for (candidate id and outcome). Kept in the server session only,
+     * so the page itself never shows which profile or address it is.
+     */
+    public const RESEND_SESSION = 'talent.resend';
+
     /** Fields the view keeps in localStorage (never the CV, consents or bot checks). */
     public const DRAFT_FIELDS = [
         'fillMethod', 'role', 'name', 'email', 'phoneCountry', 'phone', 'country', 'city', 'preferredLocale',
@@ -538,6 +545,10 @@ class TalentRegistration extends Component
     /** The end: forget the registration in the session and show the thanks page. */
     private function complete(): void
     {
+        if ($this->registered()) {
+            session()->put(self::RESEND_SESSION, ['candidate' => (int) $this->registeredId, 'outcome' => $this->registeredOutcome]);
+        }
+
         session()->forget(self::REGISTERED_SESSION);
         session()->flash('talent.submitted', session()->pull('talent.submitted', FillMethod::Manual->value));
 

@@ -181,6 +181,35 @@ class TalentRegistrar
      *
      * @return 'activated'|'updated'|'already'
      */
+    /**
+     * "Resend the email" on the thanks page: queues the confirmation email
+     * again with a fresh link, if the submission still waits for one (a
+     * profile not confirmed yet, or held changes to a confirmed one).
+     * $submitted is how the submission went, which picks the email's text.
+     * Returns whether an email was queued; the page shows the same message
+     * either way, so it never reveals what the address holds.
+     */
+    public function resendVerification(Candidate $candidate, RegistrationOutcome $submitted): bool
+    {
+        if ($candidate->isAnonymised()) {
+            return false;
+        }
+
+        $outcome = match (true) {
+            ! $candidate->isVerified() => $submitted === RegistrationOutcome::Created ? $submitted : RegistrationOutcome::Updated,
+            filled($candidate->pending_update) => RegistrationOutcome::PendingConfirmation,
+            default => null,
+        };
+
+        if ($outcome === null) {
+            return false;
+        }
+
+        $this->outbox->queue(new CandidateVerificationMail($candidate, $outcome), $candidate->email, $candidate->preferred_locale ?? Locales::source(), $candidate);
+
+        return true;
+    }
+
     public function confirm(Candidate $candidate): string
     {
         $status = $this->confirmInTransaction($candidate);

@@ -252,6 +252,11 @@ return [
     'thanks' => [
         'sent' => 'Wir haben Ihnen eine E-Mail mit einem Bestätigungslink gesendet. Öffnen Sie ihn innerhalb von :days Tagen, um Ihre Adresse zu bestätigen: Erst dann ist Ihr Profil aktiv.',
         'missing' => 'Nach ein paar Minuten keine E-Mail? Sehen Sie im Spam-Ordner nach oder füllen Sie das Formular erneut aus, um einen neuen Link zu erhalten.',
+        'missing_resend' => 'Nach ein paar Minuten keine E-Mail? Sehen Sie im Spam-Ordner nach oder senden Sie sie erneut.',
+        'resend' => 'E-Mail erneut senden',
+        'resend_sent' => 'Erledigt. Falls Ihre Adresse noch bestätigt werden muss, ist eine neue E-Mail unterwegs. Das kann ein paar Minuten dauern.',
+        'resend_wait' => '{1} Sie können es in :seconds Sekunde erneut versuchen.|[2,*] Sie können es in :seconds Sekunden erneut versuchen.',
+        'resend_limit' => '{1} Sie haben die E-Mail mehrmals angefordert. Versuchen Sie es in :minutes Minute erneut.|[2,*] Sie haben die E-Mail mehrmals angefordert. Versuchen Sie es in :minutes Minuten erneut.',
         'later' => 'Ausbildung und Berufserfahrung können Sie jederzeit in Ihrem Konto ergänzen oder ändern.',
         'roles' => 'Offene Stellen ansehen',
         'home' => 'Zur Startseite',

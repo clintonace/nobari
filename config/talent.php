@@ -55,6 +55,14 @@ return [
         'decay_seconds' => 600,
     ],
 
+    // "Resend the email" on the thanks page: one email per cooldown_seconds,
+    // and attempts per decay_seconds, per profile and per IP address.
+    'resend' => [
+        'cooldown_seconds' => 60,
+        'attempts' => 3,
+        'decay_seconds' => 3600,
+    ],
+
     // Answers kept on the visitor's device (localStorage) for this many days.
     'local_draft_days' => 7,
 

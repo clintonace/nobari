@@ -17,7 +17,8 @@
                 <x-line-icon name="mail" class="mt-0.5 size-6 text-accent" />
                 <div class="space-y-4 leading-relaxed text-fg">
                     <p>{{ __('talent.thanks.sent', ['days' => config('talent.verification_days')]) }}</p>
-                    <p class="text-muted">{{ __('talent.thanks.missing') }}</p>
+                    {{-- Phase 11 addition: "Resend the email" for the visitor who just submitted. --}}
+                    <livewire:resend-verification />
                     {{-- Phase 11 addition: the optional steps can be done later. --}}
                     <p class="text-muted">{{ __('talent.thanks.later') }}</p>
                 </div>

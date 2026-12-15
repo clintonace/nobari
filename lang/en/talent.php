@@ -252,6 +252,11 @@ return [
     'thanks' => [
         'sent' => 'We have sent an email with a confirmation link. Open it within :days days to confirm your address: your profile is only active after that.',
         'missing' => 'No email after a few minutes? Check your spam folder, or fill in the form again to get a new link.',
+        'missing_resend' => 'No email after a few minutes? Check your spam folder, or send it again.',
+        'resend' => 'Resend the email',
+        'resend_sent' => 'Done. If your address still needs confirming, a new email is on its way. It can take a few minutes.',
+        'resend_wait' => '{1} You can ask again in :seconds second.|[2,*] You can ask again in :seconds seconds.',
+        'resend_limit' => '{1} You have asked for the email several times. Try again in :minutes minute.|[2,*] You have asked for the email several times. Try again in :minutes minutes.',
         'later' => 'You can add or change your education and work experience at any time in your account.',
         'roles' => 'See open roles',
         'home' => 'Back to the homepage',
