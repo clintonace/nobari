@@ -19,3 +19,4 @@ storage/app/public/*
 !storage/app/public/.gitignore
 .env.*
 !.env.example
+storage/framework/testing
