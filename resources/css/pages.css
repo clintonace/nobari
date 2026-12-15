@@ -1,0 +1,755 @@
+/*
+ * Phase 11 redesign of the inner pages (About, What we do, Why NOBARI, FAQs,
+ * Contact): the page opening (blocks/page_header), the text sections
+ * (blocks/text), the cards (blocks/cards), the FAQs (blocks/faqs) and the
+ * contact details (blocks/contact). Also the talent sign-in pages
+ * (partials/auth-showcase, account/auth/login). The homepage's stacked cards
+ * and any section with a photo of people keep their own look.
+ *
+ * Unlayered, like people.css and closing.css. Colours come from the theme
+ * variables only. The scroll reveal (.reveal-item, .reveal-rule, data-reveal)
+ * and the pointer position (--mx, --my) are defined in closing.css.
+ */
+
+/* ------------------------------------------------------------------
+ | Page opening: the heading rises in, a network drawing draws itself
+ | in on the right, and an "On this page" card sits over it.
+ * ------------------------------------------------------------------ */
+.page-hero {
+    position: relative;
+    isolation: isolate;
+}
+
+.page-hero-title {
+    max-width: 22ch;
+    font-size: var(--text-title);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    animation: page-hero-in 1100ms var(--reveal-ease) 80ms both;
+}
+
+@media (min-width: 40rem) {
+    .page-hero-title {
+        font-size: var(--text-display);
+        line-height: 1.02;
+    }
+}
+
+.page-hero-in {
+    animation: page-hero-in 900ms var(--reveal-ease) both;
+    animation-delay: var(--d, 0ms);
+}
+
+@keyframes page-hero-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+    }
+}
+
+.page-hero-rule {
+    display: inline-block;
+    width: 2rem;
+    height: 1px;
+    background: var(--accent);
+    transform-origin: left center;
+    animation: page-hero-rule 900ms var(--reveal-ease) 150ms both;
+}
+
+@keyframes page-hero-rule {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+/* The drawing: large screens only. */
+.page-hero-art {
+    display: none;
+}
+
+@media (min-width: 64rem) {
+    .page-hero-art {
+        position: absolute;
+        top: 0.5rem;
+        right: 0;
+        z-index: -1;
+        display: block;
+        width: min(46%, 36rem);
+        height: auto;
+        -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent);
+        mask-image: radial-gradient(closest-side, #000 55%, transparent);
+    }
+}
+
+.page-hero-art line {
+    stroke: color-mix(in oklab, var(--text) 18%, transparent);
+    stroke-width: 1;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: page-hero-line 1400ms var(--reveal-ease) forwards;
+    animation-delay: calc(250ms + var(--i, 0) * 90ms);
+}
+
+@keyframes page-hero-line {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+.page-hero-art circle {
+    fill: var(--bg);
+    stroke: color-mix(in oklab, var(--text) 38%, transparent);
+    stroke-width: 1;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: page-hero-node 700ms var(--reveal-ease) both;
+    animation-delay: calc(600ms + var(--i, 0) * 90ms);
+}
+
+@keyframes page-hero-node {
+    from {
+        opacity: 0;
+        transform: scale(0.2);
+    }
+}
+
+.page-hero-art .page-hero-node {
+    fill: var(--accent);
+    stroke: none;
+}
+
+/* Two rings that keep pulsing out of the accent points. */
+.page-hero-art .page-hero-pulse {
+    fill: none;
+    stroke: var(--accent);
+    opacity: 0;
+    animation: page-hero-pulse 3.2s ease-out 2s infinite;
+}
+
+.page-hero-art .page-hero-pulse-late {
+    animation-delay: 3.6s;
+}
+
+@keyframes page-hero-pulse {
+    0% {
+        opacity: 0.7;
+        transform: scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(5);
+    }
+}
+
+/* A very slow drift of the whole drawing. */
+.page-hero-drift {
+    animation: page-hero-drift 18s ease-in-out infinite alternate;
+}
+
+@keyframes page-hero-drift {
+    to {
+        transform: translate(-10px, 8px);
+    }
+}
+
+/* "On this page" */
+.page-toc {
+    align-self: end;
+    padding: 1.25rem 1.25rem 0.5rem;
+}
+
+.page-toc-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text);
+}
+
+.page-toc li:first-child .page-toc-link {
+    border-top: 0;
+}
+
+.page-toc-dot {
+    flex: none;
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: var(--text-muted);
+    transition:
+        background-color 200ms ease-out,
+        transform 250ms var(--reveal-ease);
+}
+
+.page-toc-arrow {
+    flex: none;
+    margin-left: auto;
+    color: var(--accent);
+    opacity: 0;
+    transform: translateX(-0.375rem);
+    transition:
+        opacity 200ms ease-out,
+        transform 250ms var(--reveal-ease);
+}
+
+.page-toc-link:hover .page-toc-dot,
+.page-toc-link:focus-visible .page-toc-dot {
+    background: var(--accent);
+    transform: scale(1.6);
+}
+
+.page-toc-link:hover .page-toc-arrow,
+.page-toc-link:focus-visible .page-toc-arrow {
+    opacity: 1;
+    transform: none;
+}
+
+.page-toc-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* ------------------------------------------------------------------
+ | Headings of the redesigned sections
+ * ------------------------------------------------------------------ */
+.section-title {
+    font-size: var(--text-title);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+}
+
+/* The first paragraph of a text section is set larger, as a lead. */
+.cms-lead > p:first-child {
+    font-size: clamp(1.25rem, 0.6vw + 1.05rem, 1.5rem);
+    line-height: 1.5;
+    color: var(--text);
+}
+
+/* Highlights as statements between thin rules. */
+.statement-list {
+    border-top: 1px solid var(--line);
+}
+
+.statement-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 1.125rem;
+    border-bottom: 1px solid var(--line);
+    font-size: clamp(1.25rem, 1vw + 1rem, 1.625rem);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--text);
+}
+
+.statement-mark {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--accent);
+    transform: translateY(-0.2em) rotate(45deg);
+}
+
+/* ------------------------------------------------------------------
+ | "Statement" text sections (every second one)
+ * ------------------------------------------------------------------ */
+.statement-title {
+    font-size: clamp(2.25rem, 4.2vw + 1rem, 4.75rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+}
+
+/* A thin rule that draws across from the left as the section scrolls in. */
+.statement-rule {
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent), var(--line) 18%, var(--line));
+    transform-origin: left center;
+}
+
+[data-reveal][data-animate] .statement-rule {
+    transform: scaleX(0);
+}
+
+[data-reveal][data-in-view] .statement-rule {
+    transform: none;
+    transition: transform 1400ms var(--reveal-ease);
+}
+
+/* Highlights as a two-column grid of statements. */
+.statement-grid {
+    display: grid;
+    gap: 0 2rem;
+}
+
+.statement-grid li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.875rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--line);
+    font-size: clamp(1.125rem, 0.6vw + 1rem, 1.375rem);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text);
+}
+
+@media (min-width: 40rem) {
+    .statement-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ------------------------------------------------------------------
+ | Bento cards (blocks/cards): wide, narrow, narrow, wide.
+ * ------------------------------------------------------------------ */
+.bento {
+    display: grid;
+    gap: 1rem;
+}
+
+@media (min-width: 40rem) {
+    .bento {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.25rem;
+    }
+}
+
+@media (min-width: 64rem) {
+    .bento {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .bento-card:nth-child(4n + 1),
+    .bento-card:nth-child(4n + 4) {
+        grid-column: span 3;
+    }
+
+    .bento-card:nth-child(4n + 2),
+    .bento-card:nth-child(4n + 3) {
+        grid-column: span 2;
+    }
+}
+
+.bento-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 16rem;
+    padding: 1.75rem;
+    transition:
+        translate 300ms var(--reveal-ease),
+        border-color 250ms ease-out;
+}
+
+/* While the cards play in, keep their hover quick: only the reveal waits for its turn. */
+[data-reveal][data-in-view] .bento-card.reveal-item {
+    transition:
+        opacity 700ms ease-out calc(var(--i, 0) * 70ms),
+        transform 900ms var(--reveal-ease) calc(var(--i, 0) * 70ms),
+        translate 300ms var(--reveal-ease),
+        border-color 250ms ease-out;
+}
+
+/* Soft highlight under the pointer. */
+.bento-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(18rem circle at var(--mx) var(--my), color-mix(in oklab, var(--text) 7%, transparent), transparent 65%);
+    opacity: 0;
+    transition: opacity 300ms ease-out;
+}
+
+/* Accent line that draws along the top edge. */
+.bento-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 1.5rem;
+    right: 1.5rem;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    transform: scaleX(0);
+    transition: transform 500ms var(--reveal-ease);
+}
+
+.bento-card:hover {
+    translate: 0 -0.25rem;
+    border-color: color-mix(in oklab, var(--accent) 35%, transparent);
+}
+
+.bento-card:hover::before {
+    opacity: 1;
+}
+
+.bento-card:hover::after {
+    transform: scaleX(1);
+}
+
+.bento-icon {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    color: var(--text-muted);
+    transition:
+        color 200ms ease-out,
+        border-color 200ms ease-out;
+}
+
+.bento-card:hover .bento-icon {
+    color: var(--accent);
+    border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+}
+
+/* ------------------------------------------------------------------
+ | FAQs (blocks/faqs): an open question gets an accent bar, and opens
+ | smoothly where the browser can animate <details>.
+ * ------------------------------------------------------------------ */
+.faq {
+    position: relative;
+    interpolate-size: allow-keywords;
+}
+
+.faq::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    bottom: -1px;
+    left: -1rem;
+    width: 2px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transform-origin: top center;
+    transition: transform 400ms var(--reveal-ease);
+}
+
+.faq[open]::before {
+    transform: none;
+}
+
+.faq > summary {
+    transition: color 200ms ease-out;
+}
+
+.faq > summary:hover,
+.faq[open] > summary {
+    color: var(--accent);
+}
+
+.faq::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+        height 450ms var(--reveal-ease),
+        content-visibility 450ms allow-discrete;
+}
+
+.faq[open]::details-content {
+    height: auto;
+}
+
+/* Beside the full list: how many questions it answers. */
+.faq-count {
+    font-size: clamp(3.5rem, 5vw + 1rem, 5.5rem);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------
+ | Contact details beside the form (blocks/contact)
+ * ------------------------------------------------------------------ */
+.contact-rows {
+    border-top: 1px solid var(--line);
+}
+
+.contact-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 4.75rem;
+    padding-block: 0.875rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.contact-row-value {
+    display: block;
+    margin-top: 0.125rem;
+    font-weight: 600;
+    color: var(--text);
+    overflow-wrap: anywhere;
+    transition: color 200ms ease-out;
+}
+
+.contact-row-value:hover {
+    color: var(--accent);
+}
+
+.contact-row:hover .cta-route-icon {
+    color: var(--accent);
+    border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+}
+
+/* ------------------------------------------------------------------
+ | Talent sign-in pages (layouts/account-simple, partials/auth-showcase):
+ | without a photo, a panel with a short line, what the account is for
+ | and the network drawing. Phones: a compact band above the card.
+ | Large screens: the left half, the form on the right.
+ * ------------------------------------------------------------------ */
+.dash-simple:has(> .auth-showcase) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1.5rem;
+    padding: 0.75rem 1rem 3rem;
+}
+
+.auth-showcase {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    width: 100%;
+    max-width: 32rem;
+}
+
+.auth-showcase-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    align-self: flex-start;
+    min-height: 2.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition: color 200ms ease-out;
+}
+
+.auth-showcase-back:hover {
+    color: var(--text);
+}
+
+.auth-showcase-title {
+    max-width: 16ch;
+    margin-top: 1rem;
+    font-size: clamp(1.75rem, 2.4vw + 1rem, 3.25rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    text-wrap: balance;
+}
+
+.auth-showcase-points,
+.auth-showcase-foot {
+    display: none;
+}
+
+.auth-showcase .auth-showcase-art {
+    display: none;
+}
+
+@media (min-width: 64rem) {
+    .dash-simple:has(> .auth-showcase) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: center;
+        gap: 0;
+        padding: 0;
+    }
+
+    .dash-simple:has(> .auth-showcase) > .auth-showcase {
+        grid-column: 1;
+        grid-row: 1;
+        align-self: stretch;
+        justify-content: space-between;
+        max-width: none;
+        min-height: 100dvh;
+        padding: 1.5rem 3.5rem 2.5rem;
+        overflow: hidden;
+        border-inline-end: 1px solid var(--line);
+        background: linear-gradient(160deg, color-mix(in oklab, var(--accent) 7%, transparent), transparent 55%);
+    }
+
+    .dash-simple:has(> .auth-showcase) > .dash-simple-card {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: center;
+        margin: 4rem 2rem;
+    }
+
+    .auth-showcase-body {
+        position: relative;
+        z-index: 1;
+        max-width: 30rem;
+        margin-block: auto;
+    }
+
+    .auth-showcase-points {
+        display: grid;
+        gap: 0.875rem;
+        margin-top: 2.75rem;
+    }
+
+    .auth-showcase-points li {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        font-weight: 500;
+        color: var(--text);
+    }
+
+    .auth-showcase .auth-showcase-art {
+        top: auto;
+        right: -5rem;
+        bottom: -3rem;
+        display: block;
+        width: min(85%, 36rem);
+    }
+
+    .auth-showcase-foot {
+        position: relative;
+        z-index: 1;
+        display: block;
+        font-size: 0.6875rem;
+        color: var(--text-muted);
+    }
+}
+
+/* Fields with an icon, and the show/hide password button. */
+.auth-field {
+    position: relative;
+}
+
+.auth-field-icon {
+    position: absolute;
+    top: 50%;
+    left: 0.875rem;
+    color: var(--text-muted);
+    pointer-events: none;
+    transform: translateY(-50%);
+    transition: color 200ms ease-out;
+}
+
+.auth-field:focus-within .auth-field-icon {
+    color: var(--accent);
+}
+
+.auth-input {
+    min-height: 3rem;
+    padding-left: 2.625rem;
+}
+
+.auth-input-toggle {
+    padding-right: 3rem;
+}
+
+.auth-field-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.25rem;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.5rem;
+    color: var(--text-muted);
+    transform: translateY(-50%);
+    transition: color 200ms ease-out;
+}
+
+.auth-field-toggle:hover {
+    color: var(--text);
+}
+
+.auth-field-toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+}
+
+/* The other ways in, as rows under the form. */
+.auth-alt {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 0.75rem;
+    transition:
+        background-color 200ms ease-out,
+        border-color 200ms ease-out;
+}
+
+.auth-alt:hover,
+.auth-alt:focus-visible {
+    border-color: var(--line);
+    background: color-mix(in oklab, var(--text) 4%, transparent);
+}
+
+.auth-alt:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.auth-alt-arrow {
+    flex: none;
+    margin-left: auto;
+    color: var(--text-muted);
+    transition:
+        transform 250ms var(--reveal-ease),
+        color 200ms ease-out;
+}
+
+.auth-alt:hover .auth-alt-arrow,
+.auth-alt:focus-visible .auth-alt-arrow {
+    color: var(--accent);
+    transform: translateX(0.25rem);
+}
+
+/* ------------------------------------------------------------------
+ | Reduced motion: everything is simply there, and nothing moves.
+ * ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+    .page-hero-title,
+    .page-hero-in,
+    .page-hero-rule,
+    .page-hero-art line,
+    .page-hero-art circle,
+    .page-hero-drift {
+        animation: none;
+    }
+
+    .page-hero-art line {
+        stroke-dashoffset: 0;
+    }
+
+    .page-hero-art .page-hero-pulse {
+        display: none;
+    }
+
+    .bento-card:hover {
+        translate: none;
+    }
+
+    .faq::details-content {
+        transition: none;
+    }
+}

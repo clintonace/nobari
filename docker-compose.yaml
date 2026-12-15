@@ -1,0 +1,139 @@
+networks:
+  application:
+    driver: bridge
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: nobari-app
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - mysql
+    networks:
+      - application
+
+  nginx:
+    image: nginx:latest
+    container_name: nobari-nginx
+    ports:
+      - "8090:80"
+    volumes:
+      - .:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - application
+
+  queue:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: nobari-queue
+    command: php artisan queue:work --tries=3 --timeout=120
+    restart: always
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - mysql
+    networks:
+      - application
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: nobari-scheduler
+    command: php artisan schedule:work
+    restart: always
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - mysql
+    networks:
+      - application
+
+  mysql:
+    image: mysql:8.0
+    container_name: nobari-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: nobari
+      MYSQL_USER: nobari
+      MYSQL_PASSWORD: secret
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # Creates the nobari_testing database for Pest on first start
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d
+    networks:
+      - application
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: nobari-phpmyadmin
+    restart: always
+    ports:
+      - "8091:80"
+    environment:
+      PMA_HOST: nobari-mysql
+      PMA_PORT: 3306
+      PMA_USER: nobari
+      PMA_PASSWORD: secret
+    depends_on:
+      - mysql
+    networks:
+      - application
+
+  mailpit:
+    image: axllent/mailpit
+    container_name: nobari-mailpit
+    ports:
+      - "8025:8025"
+    networks:
+      - application
+
+  # CV scanner (Phase 9): reads PDF CVs into blocks for the copy panel.
+  # Only the app and queue reach it, at http://cv-scanner:8000; no ports.
+  cv-scanner:
+    build:
+      context: ./docker/cv-scanner
+    container_name: nobari-cv-scanner
+    restart: always
+    networks:
+      - application
+
+  # Virus scanning of CV uploads (Phase 10): clamd on port 3310, reached by the
+  # app and queue at clamav:3310; no ports. The first start downloads the virus
+  # signatures (about 300 MB, a few minutes) into the clamav-db volume; freshclam
+  # updates them every 2 hours. Needs about 1.5 GB of memory.
+  clamav:
+    image: clamav/clamav-debian:stable
+    container_name: nobari-clamav
+    restart: always
+    volumes:
+      - clamav-db:/var/lib/clamav
+    networks:
+      - application
+
+  # Optional local Ollama for CV autofill (Phase 7).
+  # Leave commented when OLLAMA_URL points at the Hostinger server.
+  # ollama:
+  #   image: ollama/ollama
+  #   container_name: nobari-ollama
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama-data:/root/.ollama
+  #   networks:
+  #     - application
+
+volumes:
+  mysql-data:
+  clamav-db:
+  # ollama-data:

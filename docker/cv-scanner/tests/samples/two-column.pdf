@@ -1,0 +1,68 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+4 0 obj
+<< /Length 2499 >>
+stream
+0.930 0.940 0.960 rg 0.00 0.00 200.00 741.89 re f 0 g
+BT /B 26.00 Tf 0.00 Tc 1 0 0 1 36.00 779.89 Tm (Grace Hopper) Tj ET
+BT /R 12.00 Tf 0.00 Tc 1 0 0 1 36.00 757.89 Tm (Analytics engineer with a focus on BI, data quality and clear reporting) Tj ET
+BT /B 13.00 Tf 0.00 Tc 1 0 0 1 36.00 705.89 Tm (Contact) Tj ET
+BT /R 10.00 Tf 0.00 Tc 1 0 0 1 36.00 691.89 Tm (grace.hopper@example.de) Tj ET
+BT /R 10.00 Tf 0.00 Tc 1 0 0 1 36.00 677.89 Tm (+49 30 901820) Tj ET
+BT /R 10.00 Tf 0.00 Tc 1 0 0 1 36.00 663.89 Tm (Munich, Germany) Tj ET
+BT /R 10.00 Tf 0.00 Tc 1 0 0 1 36.00 649.89 Tm (github.com/grace-demo) Tj ET
+BT /B 13.00 Tf 0.00 Tc 1 0 0 1 36.00 619.89 Tm (Skills) Tj ET
+BT /R 10.00 Tf 0.00 Tc 1 0 0 1 36.00 605.89 Tm (Python) Tj ET
+BT /R 10.00 Tf 0.00 Tc 1 0 0 1 36.00 591.89 Tm (SQL and dbt) Tj ET
+BT /R 10.00 Tf 0.00 Tc 1 0 0 1 36.00 577.89 Tm (Power BI) Tj ET
+BT /R 10.00 Tf 0.00 Tc 1 0 0 1 36.00 563.89 Tm (Docker) Tj ET
+BT /B 13.00 Tf 0.00 Tc 1 0 0 1 36.00 533.89 Tm (Languages) Tj ET
+BT /R 10.00 Tf 0.00 Tc 1 0 0 1 36.00 519.89 Tm (English \(C2\)) Tj ET
+BT /R 10.00 Tf 0.00 Tc 1 0 0 1 36.00 505.89 Tm (German \(B2\)) Tj ET
+BT /B 13.00 Tf 0.00 Tc 1 0 0 1 230.00 705.89 Tm (Profile) Tj ET
+BT /R 10.00 Tf 0.00 Tc 1 0 0 1 230.00 687.89 Tm (Analytics engineer who builds the models and dashboards behind weekly) Tj ET
+BT /R 10.00 Tf 0.00 Tc 1 0 0 1 230.00 673.89 Tm (business reviews. Calm under deadlines and happy to explain numbers to) Tj ET
+BT /R 10.00 Tf 0.00 Tc 1 0 0 1 230.00 659.89 Tm (people who do not work with data every day.) Tj ET
+BT /B 13.00 Tf 0.00 Tc 1 0 0 1 230.00 629.89 Tm (Experience) Tj ET
+BT /B 11.00 Tf 0.00 Tc 1 0 0 1 230.00 611.89 Tm (Analytics Engineer, Compiler Systems AG) Tj ET
+BT /R 10.00 Tf 0.00 Tc 1 0 0 1 501.18 611.89 Tm (2020 ñ today) Tj ET
+BT /R 10.00 Tf 0.00 Tc 1 0 0 1 236.00 593.89 Tm (ï) Tj ET
+BT /R 10.00 Tf 0.00 Tc 1 0 0 1 248.00 593.89 Tm (Rebuilt the revenue model in dbt and cut the dashboard load time) Tj ET
+BT /R 10.00 Tf 0.00 Tc 1 0 0 1 248.00 579.89 Tm (from 40 to 6 seconds.) Tj ET
+BT /R 10.00 Tf 0.00 Tc 1 0 0 1 236.00 565.89 Tm (ï) Tj ET
+BT /R 10.00 Tf 0.00 Tc 1 0 0 1 248.00 565.89 Tm (Wrote the team's SQL style guide and ran monthly training for) Tj ET
+BT /R 10.00 Tf 0.00 Tc 1 0 0 1 248.00 551.89 Tm (analysts.) Tj ET
+BT /B 13.00 Tf 0.00 Tc 1 0 0 1 230.00 521.89 Tm (Education) Tj ET
+BT /B 11.00 Tf 0.00 Tc 1 0 0 1 230.00 503.89 Tm (BSc Computer Science, TU M¸nchen) Tj ET
+BT /R 10.00 Tf 0.00 Tc 1 0 0 1 503.40 503.89 Tm (2015 ñ 2019) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /R 1 0 R /B 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000112 00000 n 
+0000000214 00000 n 
+0000000271 00000 n 
+0000002822 00000 n 
+0000002962 00000 n 
+trailer
+<< /Size 7 /Root 6 0 R /ID [<912bf47008b04eedfbede263511de98e> <912bf47008b04eedfbede263511de98e>] >>
+startxref
+3011
+%EOF

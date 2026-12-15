@@ -1,0 +1,46 @@
+/*
+ * NOBARI design tokens.
+ *
+ * Every colour, glass value and shadow lives here, keyed on [data-theme] on <html>.
+ * Components use only these variables (through the Tailwind names in app.css),
+ * never raw hex values. To re-brand, change --accent in both themes.
+ */
+
+:root,
+[data-theme="light"] {
+    color-scheme: light;
+
+    --bg: #f6f7f9;
+    --bg-elevated: #ffffff;
+    --text: #0d1321;
+    --text-muted: #4a5568;
+    --line: rgb(13 19 33 / 0.08);
+    --accent: #0e7c66; /* deep data-teal: change in one place per theme */
+    --accent-contrast: #ffffff;
+    --glass-bg: rgb(255 255 255 / 0.62);
+    --glass-border: rgb(13 19 33 / 0.08);
+    --glass-fallback: rgb(255 255 255 / 0.94);
+    --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.6);
+    --shadow-glass: 0 8px 32px rgb(13 19 33 / 0.08);
+    --grid-dot: rgb(13 19 33 / 0.07);
+    --radius-lg: 20px;
+    --radius-md: 12px;
+}
+
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    --bg: #0a0f1a;
+    --bg-elevated: #111827;
+    --text: #e8ecf3;
+    --text-muted: #9aa4b5;
+    --line: rgb(255 255 255 / 0.08);
+    --accent: #3ddc97;
+    --accent-contrast: #06110c;
+    --glass-bg: rgb(17 24 39 / 0.55);
+    --glass-border: rgb(255 255 255 / 0.09);
+    --glass-fallback: rgb(17 24 39 / 0.96);
+    --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.08);
+    --shadow-glass: 0 8px 40px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.06);
+    --grid-dot: rgb(255 255 255 / 0.06);
+}

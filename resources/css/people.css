@@ -1,0 +1,477 @@
+/*
+ | Photos of people (Phase 11 addition): cut-outs with the background removed
+ | (<x-person>), the floating glass chips beside them, and the panel beside the
+ | sign-in forms (partials/auth-visual).
+ |
+ | Imported by resources/css/app.css (public site, talent pages) and by the
+ | admin theme (resources/css/filament/admin/theme.css), so it uses the site's
+ | colour tokens with the admin's as fallback. Not in a @layer on purpose: these
+ | rules must win over the h-auto w-full utilities that <x-picture> puts on <img>.
+ | Movement stops under prefers-reduced-motion.
+ */
+
+.person {
+    --person-accent: var(--accent, var(--primary-500));
+    position: relative;
+    pointer-events: none;
+    user-select: none;
+}
+
+.person picture {
+    display: block;
+}
+
+.person img {
+    filter: drop-shadow(0 1.25rem 1.5rem rgb(0 0 0 / 0.28));
+}
+
+/* Softens the straight bottom edge where the photo was cut off. */
+.person-fade {
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
+    mask-image: linear-gradient(to bottom, #000 72%, transparent);
+}
+
+/* Also softens the sides, for photos cut off at the left or right. */
+.person-fade-x {
+    -webkit-mask-image:
+        linear-gradient(to bottom, #000 45%, transparent 88%),
+        linear-gradient(to right, transparent, #000 12%, #000 86%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+        linear-gradient(to bottom, #000 45%, transparent 88%),
+        linear-gradient(to right, transparent, #000 12%, #000 86%, transparent);
+    mask-composite: intersect;
+}
+
+/* A soft accent glow behind the people. */
+.person-glow::before {
+    content: '';
+    position: absolute;
+    inset: 18% 4% 0;
+    z-index: -1;
+    border-radius: 50% 50% 0 0 / 60% 60% 0 0;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--person-accent) 38%, transparent), transparent);
+    filter: blur(8px);
+}
+
+/* Small floating glass labels next to the people (decorative, aria-hidden). */
+.people-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--glass-border, var(--dash-border));
+    border-radius: 999px;
+    background: var(--glass-bg, var(--dash-glass));
+    box-shadow: var(--shadow-glass, var(--dash-shadow));
+    color: var(--text, inherit);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    white-space: nowrap;
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+}
+
+.people-chip svg {
+    color: var(--accent, var(--primary-500));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .people-chip {
+        animation: people-float 6s ease-in-out infinite;
+        animation-delay: calc(var(--i, 0) * -2s);
+    }
+}
+
+@keyframes people-float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+/* ------------------------------------------------------------------
+ | Homepage hero: the globe with two people in front and three chips.
+ * ------------------------------------------------------------------ */
+.hero-stage {
+    position: relative;
+    width: min(100%, 26rem);
+    aspect-ratio: 1 / 1;
+    margin-inline: auto;
+}
+
+.hero-stage-globe {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    opacity: 0.85;
+}
+
+.hero-people {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.hero-person-front {
+    z-index: 1;
+    width: 50%;
+}
+
+.hero-person-back {
+    width: 42%;
+    margin-inline-end: -14%;
+    margin-bottom: 4%;
+    filter: saturate(0.9);
+}
+
+.hero-chips {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.hero-chips .people-chip {
+    position: absolute;
+}
+
+.hero-chips .people-chip:nth-child(1) {
+    top: 14%;
+    left: 0;
+}
+
+.hero-chips .people-chip:nth-child(2) {
+    top: 40%;
+    right: 0;
+}
+
+.hero-chips .people-chip:nth-child(3) {
+    bottom: 14%;
+    left: 2%;
+}
+
+@media (min-width: 64rem) {
+    .hero-stage {
+        width: 100%;
+        max-width: 34rem;
+    }
+}
+
+/* ------------------------------------------------------------------
+ | Text and cards sections with a person (blocks/text, blocks/cards).
+ | Phones: the person stands on the bottom edge of the card. Large
+ | screens: beside the text, standing on the bottom edge.
+ * ------------------------------------------------------------------ */
+.block-person {
+    width: min(62%, 15rem);
+    margin-inline: auto;
+    margin-bottom: calc(-1 * var(--panel-pad, 0rem));
+}
+
+@media (min-width: 64rem) {
+    .block-person {
+        position: absolute;
+        bottom: 0;
+        width: auto;
+        margin: 0;
+    }
+
+    /* Fits the box whichever side limits it, standing on its bottom edge. */
+    .block-person picture,
+    .block-person img {
+        width: 100%;
+        height: 100%;
+    }
+
+    .block-person img {
+        object-fit: contain;
+        object-position: bottom center;
+    }
+
+    .block-person-end {
+        right: var(--panel-pad, 0rem);
+        width: 24%;
+        height: calc(100% - 2.5rem);
+        max-height: 32rem;
+    }
+
+    .block-person-start {
+        left: var(--panel-pad, 0rem);
+        width: 24%;
+        height: 17rem;
+    }
+
+    .block-person-start img {
+        object-position: bottom left;
+    }
+}
+
+/* ------------------------------------------------------------------
+ | Closing call to action with people (blocks/cta): they stand on the
+ | bottom of the band and lean out over its top.
+ * ------------------------------------------------------------------ */
+.cta-band {
+    position: relative;
+    display: grid;
+    gap: 2rem;
+    padding: 2.5rem 1.5rem 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background:
+        radial-gradient(60% 90% at 85% 100%, color-mix(in oklab, var(--accent) 22%, transparent), transparent 70%),
+        var(--bg-elevated);
+    box-shadow: var(--shadow-glass), var(--glass-highlight);
+}
+
+.cta-person {
+    width: min(78%, 20rem);
+    margin-inline: auto;
+}
+
+@media (min-width: 40rem) {
+    .cta-band {
+        padding-inline: 2.5rem;
+    }
+}
+
+@media (min-width: 64rem) {
+    .cta-band {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        align-items: end;
+        margin-top: 6rem;
+        padding: 0 3.5rem;
+    }
+
+    .cta-band-text {
+        padding-block: 3.5rem;
+    }
+
+    .cta-person {
+        width: min(100%, 24rem);
+        margin: -7rem 0 0 auto;
+    }
+}
+
+/* ------------------------------------------------------------------
+ | Page heading with a person (blocks/page_header).
+ * ------------------------------------------------------------------ */
+.header-person {
+    width: min(55%, 14rem);
+    margin: 2rem auto 0;
+}
+
+@media (min-width: 64rem) {
+    .header-person {
+        width: min(100%, 22rem);
+        margin: 0 0 0 auto;
+    }
+}
+
+/* ------------------------------------------------------------------
+ | German lessons with people beside the chat (blocks/german_lessons).
+ * ------------------------------------------------------------------ */
+.lesson-stage {
+    position: relative;
+    display: grid;
+}
+
+.lesson-people {
+    width: min(88%, 26rem);
+    margin-inline: auto;
+}
+
+.lesson-stage .lesson-chat {
+    z-index: 1;
+    margin-top: -4rem;
+}
+
+@media (min-width: 40rem) {
+    .lesson-stage {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .lesson-people {
+        grid-row: 1;
+        grid-column: 5 / -1;
+        align-self: start;
+        width: 100%;
+        max-width: 28rem;
+        margin: 0 0 0 auto;
+    }
+
+    .lesson-stage .lesson-chat {
+        grid-row: 1;
+        grid-column: 1 / 10;
+        align-self: end;
+        margin-top: 13rem;
+    }
+}
+
+/* ------------------------------------------------------------------
+ | Sign-in pages (partials/auth-visual): talent (layouts/account-simple,
+ | .dash-simple) and admin (Filament's .fi-simple-layout).
+ * ------------------------------------------------------------------ */
+.auth-visual {
+    --auth-accent: var(--accent, var(--primary-500));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    width: 100%;
+}
+
+.auth-visual-glow {
+    position: absolute;
+    inset: 25% 25% 0;
+    border-radius: 50% 50% 0 0 / 70% 70% 0 0;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--auth-accent) 42%, transparent), transparent);
+    filter: blur(6px);
+}
+
+.auth-visual-person {
+    width: 9.5rem;
+}
+
+.auth-visual-tagline,
+.auth-visual-chips {
+    display: none;
+}
+
+/* Phones and tablets: the person stands on the top edge of the card. */
+.dash-simple:has(> .auth-visual) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 3rem;
+}
+
+.dash-simple:has(> .auth-visual) > .dash-simple-card,
+.fi-simple-layout:has(> .auth-visual) .fi-simple-main {
+    position: relative;
+    z-index: 1;
+    margin-top: 0;
+}
+
+.fi-simple-layout:has(> .auth-visual) {
+    justify-content: center;
+    padding-top: 3rem;
+}
+
+.fi-simple-layout:has(> .auth-visual) > .fi-simple-main-ctn {
+    flex-grow: 0;
+}
+
+.fi-simple-layout > .auth-visual {
+    max-width: 28rem;
+}
+
+/* Large screens: the photo panel on the left, the form on the right. */
+@media (min-width: 64rem) {
+    .dash-simple:has(> .auth-visual),
+    .fi-simple-layout:has(> .auth-visual) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: center;
+        padding: 0;
+    }
+
+    .dash-simple:has(> .auth-visual) > .auth-visual,
+    .fi-simple-layout > .auth-visual {
+        grid-column: 1;
+        grid-row: 1 / span 4;
+        align-self: stretch;
+        max-width: none;
+        min-height: 100dvh;
+        padding: 3rem 2rem 0;
+        overflow: hidden;
+        border-inline-end: 1px solid var(--line, var(--dash-border));
+        background: linear-gradient(180deg, transparent 30%, color-mix(in oklab, var(--auth-accent) 10%, transparent));
+    }
+
+    .dash-simple:has(> .auth-visual) > .dash-simple-card {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: center;
+        margin: 4rem 2rem;
+    }
+
+    .fi-simple-layout:has(> .auth-visual) > .fi-simple-main-ctn {
+        grid-column: 2;
+        grid-row: 1 / span 4;
+        min-height: 100dvh;
+    }
+
+    .fi-simple-layout:has(> .auth-visual) .fi-simple-main {
+        margin-block: 4rem;
+    }
+
+    .auth-visual-glow {
+        inset: 30% 8% 0;
+    }
+
+    .auth-visual-person {
+        width: auto;
+        height: min(76dvh, 44rem);
+    }
+
+    .auth-visual-person picture,
+    .auth-visual-person img {
+        width: auto;
+        max-width: none;
+        height: 100%;
+    }
+
+    .auth-visual-tagline {
+        position: absolute;
+        top: 3rem;
+        left: 3rem;
+        z-index: 1;
+        display: block;
+        max-width: 16ch;
+        color: var(--text, inherit);
+        font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+    }
+
+    .auth-visual-chips {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        display: block;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .auth-visual-chips .people-chip {
+        position: absolute;
+    }
+
+    .auth-visual-chips .people-chip:nth-child(1) {
+        top: 40%;
+        left: 8%;
+    }
+
+    .auth-visual-chips .people-chip:nth-child(2) {
+        top: 52%;
+        right: 7%;
+    }
+
+    .auth-visual-chips .people-chip:nth-child(3) {
+        bottom: 12%;
+        left: 12%;
+    }
+}

@@ -1,0 +1,960 @@
+/*
+ | Candidate dashboard (Phase 11): the same format as the Filament admin
+ | (resources/css/filament/admin/theme.css and AdminPanelProvider): its
+ | palette (primary #0e7c66, Slate greys), its font (Inter), a floating glass
+ | top bar, the menu as a slim glass icon rail that opens on hover, the page
+ | heading, glass cards and Filament-sized inputs and buttons.
+ |
+ | Scoped to html.account-html (components/layouts/account and
+ | account-simple), so the public site is unchanged. Keyed on [data-theme]
+ | like the rest of the site. Imported by resources/css/app.css.
+ */
+
+/* ------------------------------------------------------------------
+ | Glass tokens (the admin's values)
+ * ------------------------------------------------------------------ */
+:root,
+[data-theme="light"] {
+    --dash-glass: rgb(255 255 255 / 0.58);
+    --dash-glass-strong: rgb(255 255 255 / 0.86);
+    --dash-popover: rgb(255 255 255);
+    --dash-border: rgb(15 23 42 / 0.08);
+    --dash-highlight: inset 0 1px 0 rgb(255 255 255 / 0.7);
+    --dash-shadow: 0 10px 30px -12px rgb(15 23 42 / 0.18);
+    --dash-blur: blur(20px) saturate(150%);
+    --dash-radius: 1.25rem;
+    --dash-backdrop:
+        radial-gradient(60rem 40rem at 8% -10%, rgb(14 124 102 / 0.22), transparent 60%),
+        radial-gradient(50rem 30rem at 100% 0%, rgb(56 189 248 / 0.16), transparent 60%),
+        radial-gradient(45rem 35rem at 75% 110%, rgb(61 220 151 / 0.14), transparent 60%),
+        linear-gradient(180deg, #eef2f6 0%, #e6ebf1 100%);
+    --dash-base: #e6ebf1;
+}
+
+[data-theme="dark"] {
+    --dash-glass: rgb(17 24 33 / 0.5);
+    --dash-glass-strong: rgb(17 24 33 / 0.82);
+    --dash-popover: rgb(17 24 33);
+    --dash-border: rgb(255 255 255 / 0.08);
+    --dash-highlight: inset 0 1px 0 rgb(255 255 255 / 0.06);
+    --dash-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.65);
+    --dash-backdrop:
+        radial-gradient(60rem 40rem at 8% -10%, rgb(14 124 102 / 0.45), transparent 60%),
+        radial-gradient(50rem 32rem at 100% 0%, rgb(30 64 110 / 0.5), transparent 60%),
+        radial-gradient(45rem 35rem at 70% 115%, rgb(61 220 151 / 0.16), transparent 60%),
+        linear-gradient(180deg, #0b111b 0%, #070b12 100%);
+    --dash-base: #070b12;
+}
+
+/* ------------------------------------------------------------------
+ | The admin's palette and font. The site's own tokens (--text, --accent,
+ | --line, ...) are pointed at them, so every view keeps its classes.
+ * ------------------------------------------------------------------ */
+html.account-html {
+    --fi-primary-400: oklch(0.7535 0.1503 174.056);
+    --fi-primary-500: oklch(0.6827 0.1701 174.056);
+    --fi-primary-600: oklch(0.5978 0.1691 174.056);
+    --fi-gray-400: oklch(0.704 0.04 256.788);
+    --fi-gray-500: oklch(0.554 0.046 257.417);
+    --fi-gray-600: oklch(0.446 0.043 257.281);
+    --fi-gray-950: oklch(0.129 0.042 264.695);
+    --fi-danger: oklch(0.637 0.237 25.331);
+
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+    --topbar-height: 4.5rem;
+    --sidebar-width: 16rem;
+    --sidebar-collapsed-width: 4.5rem;
+    --dash-rail-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+    --dash-rail-time: 260ms;
+}
+
+html.account-html[data-theme="light"] {
+    --text: var(--fi-gray-950);
+    --text-muted: var(--fi-gray-600);
+    --line: rgb(3 7 18 / 0.1);
+    --bg-elevated: #ffffff;
+    --accent: var(--fi-primary-600);
+    --accent-contrast: #ffffff;
+    --dash-input-bg: #ffffff;
+    --dash-input-ring: rgb(3 7 18 / 0.1);
+    --dash-button: var(--fi-primary-600);
+    --dash-button-hover: var(--fi-primary-500);
+    --dash-hover: rgb(3 7 18 / 0.05);
+    --dash-icon: var(--fi-gray-400);
+}
+
+html.account-html[data-theme="dark"] {
+    --text: #ffffff;
+    --text-muted: var(--fi-gray-400);
+    --line: rgb(255 255 255 / 0.1);
+    --bg-elevated: rgb(255 255 255 / 0.05);
+    --accent: var(--fi-primary-400);
+    --accent-contrast: var(--fi-gray-950);
+    --dash-input-bg: rgb(255 255 255 / 0.05);
+    --dash-input-ring: rgb(255 255 255 / 0.2);
+    --dash-button: var(--fi-primary-600);
+    --dash-button-hover: var(--fi-primary-500);
+    --dash-hover: rgb(255 255 255 / 0.05);
+    --dash-icon: var(--fi-gray-500);
+}
+
+@layer components {
+    /* Backdrop: soft colour fields plus the faint data grid (as .fi-body). */
+    .account-body {
+        position: relative;
+        min-height: 100dvh;
+        background: var(--dash-backdrop);
+        background-color: var(--dash-base);
+        background-attachment: fixed;
+        color: var(--text);
+    }
+
+    .account-body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background-image: radial-gradient(rgb(127 127 127 / 0.12) 1px, transparent 1px);
+        background-size: 24px 24px;
+        mask-image: linear-gradient(to bottom, #000, transparent 85%);
+    }
+
+    /* One glass recipe for every surface. */
+    .dash-glass {
+        background: var(--dash-glass);
+        border: 1px solid var(--dash-border);
+        border-radius: var(--dash-radius);
+        box-shadow: var(--dash-shadow), var(--dash-highlight);
+        -webkit-backdrop-filter: var(--dash-blur);
+        backdrop-filter: var(--dash-blur);
+    }
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        .dash-glass {
+            background: var(--dash-glass-strong);
+        }
+    }
+
+    /* --------------------------------------------------------------
+     | Top bar (as .fi-topbar)
+     * -------------------------------------------------------------- */
+    .dash-topbar-ctn {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        padding: 0.75rem 0.75rem 0;
+    }
+
+    .dash-topbar {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-height: calc(var(--topbar-height) - 0.75rem);
+        padding-inline: 1rem;
+    }
+
+    @media (min-width: 64rem) {
+        .dash-topbar {
+            padding-inline: 1.75rem 1rem;
+        }
+    }
+
+    .dash-brand {
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.25rem;
+        letter-spacing: -0.025em;
+        color: var(--text);
+        white-space: nowrap;
+    }
+
+    .dash-icon-btn {
+        display: inline-grid;
+        place-items: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        margin-inline-start: -0.5rem;
+        border-radius: 0.5rem;
+        color: var(--dash-icon);
+    }
+
+    .dash-icon-btn:hover {
+        color: var(--text-muted);
+        background: var(--dash-hover);
+    }
+
+    /* The candidate's menu (as Filament's user menu). */
+    .dash-user-menu {
+        position: relative;
+    }
+
+    .dash-avatar {
+        display: grid;
+        place-items: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 999px;
+        background: #0f1b2d;
+        color: #ffffff;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        cursor: pointer;
+        list-style: none;
+    }
+
+    .dash-avatar::-webkit-details-marker {
+        display: none;
+    }
+
+    .dash-avatar:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    .dash-dropdown {
+        position: absolute;
+        inset-inline-end: 0;
+        top: calc(100% + 0.5rem);
+        width: 16rem;
+        overflow: hidden;
+        border: 1px solid var(--dash-border);
+        border-radius: 0.75rem;
+        background: var(--dash-popover);
+        box-shadow: var(--dash-shadow);
+    }
+
+    .dash-dropdown-header {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .dash-dropdown-list {
+        padding: 0.25rem;
+    }
+
+    .dash-dropdown-list + .dash-dropdown-list {
+        border-top: 1px solid var(--line);
+    }
+
+    .dash-dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        width: 100%;
+        min-height: 2.25rem;
+        padding: 0.5rem;
+        border-radius: 0.375rem;
+        color: var(--text);
+        font-size: 0.875rem;
+        text-align: start;
+    }
+
+    .dash-dropdown-item:hover,
+    .dash-dropdown-item:focus-visible {
+        background: var(--dash-hover);
+        outline: none;
+    }
+
+    .dash-dropdown-icon {
+        width: 1.25rem;
+        height: 1.25rem;
+        color: var(--dash-icon);
+    }
+
+    /* --------------------------------------------------------------
+     | Menu (as .fi-sidebar): the slim icon rail on large screens,
+     | opened on hover by the layout's script (body.dash-rail-open);
+     | a slide-in panel on small screens (body.dash-drawer-open).
+     * -------------------------------------------------------------- */
+    .dash-sidebar {
+        position: fixed;
+        top: var(--topbar-height);
+        inset-inline-start: 0;
+        z-index: 40;
+        width: var(--sidebar-width);
+        height: calc(100dvh - var(--topbar-height) - 1.5rem);
+        margin: 0.75rem;
+        border-radius: 1.5rem;
+        overflow: hidden;
+        transform: translateX(calc(-100% - 1rem));
+        transition: transform var(--dash-rail-time) var(--dash-rail-ease);
+    }
+
+    .dash-drawer-open .dash-sidebar {
+        transform: none;
+        background: var(--dash-glass-strong);
+    }
+
+    .dash-sidebar-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 35;
+        background: rgb(3 7 18 / 0.5);
+    }
+
+    .dash-sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 1.75rem;
+        width: var(--sidebar-width);
+        min-width: var(--sidebar-width);
+        height: 100%;
+        padding: 2rem 1rem;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .dash-side-group-label {
+        padding-inline: 0.5rem;
+        margin-bottom: 0.5rem;
+        color: var(--text-muted);
+        font-size: 0.6875rem;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        line-height: 1.5rem;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .dash-side-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .dash-side-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        max-width: 100%;
+        min-height: 2.5rem;
+        padding: 0.5rem;
+        border-radius: 0.875rem;
+        overflow: hidden;
+        color: var(--text);
+        font-size: 0.875rem;
+        font-weight: 500;
+        white-space: nowrap;
+        transition: background-color 150ms ease-out;
+    }
+
+    .dash-side-link:hover,
+    .dash-side-link:focus-visible {
+        background: var(--dash-hover);
+        outline: none;
+    }
+
+    .dash-side-link:focus-visible {
+        box-shadow: inset 0 0 0 2px var(--accent);
+    }
+
+    .dash-side-icon {
+        flex-shrink: 0;
+        width: 1.5rem;
+        height: 1.5rem;
+        color: var(--dash-icon);
+    }
+
+    .dash-side-link[aria-current="page"] {
+        background: color-mix(in srgb, var(--fi-primary-500) 16%, transparent);
+        color: var(--accent);
+    }
+
+    .dash-side-link[aria-current="page"] .dash-side-icon {
+        color: var(--accent);
+    }
+
+    /* --------------------------------------------------------------
+     | Content (as .fi-main and .fi-header)
+     * -------------------------------------------------------------- */
+    .dash-main-ctn {
+        position: relative;
+        z-index: 1;
+    }
+
+    .dash-main {
+        display: block;
+        max-width: 80rem;
+        margin-inline: auto;
+        padding: 2rem 1rem 5rem;
+    }
+
+    @media (min-width: 48rem) {
+        .dash-main {
+            padding-inline: 1.5rem;
+        }
+    }
+
+    @media (min-width: 64rem) {
+        .dash-main {
+            padding-inline: 2rem;
+        }
+    }
+
+    .dash-heading {
+        color: var(--text);
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 2rem;
+        letter-spacing: -0.025em;
+    }
+
+    @media (min-width: 40rem) {
+        .dash-heading {
+            font-size: 1.875rem;
+            line-height: 2.25rem;
+        }
+    }
+
+    .dash-subheading {
+        max-width: 42rem;
+        margin-top: 0.5rem;
+        color: var(--text-muted);
+        font-size: 1rem;
+    }
+
+    /* Large screens: the rail, and the content moves over to make room. */
+    @media (min-width: 64rem) {
+        .dash-sidebar {
+            width: var(--sidebar-collapsed-width);
+            transform: none;
+            transition: width var(--dash-rail-time) var(--dash-rail-ease);
+        }
+
+        .dash-rail-open .dash-sidebar {
+            width: var(--sidebar-width);
+        }
+
+        .dash-sidebar-overlay {
+            display: none;
+        }
+
+        .dash-side-link {
+            max-width: 2.5rem;
+            transition:
+                max-width var(--dash-rail-time) var(--dash-rail-ease),
+                background-color 150ms ease-out;
+        }
+
+        .dash-rail-open .dash-side-link {
+            max-width: 100%;
+        }
+
+        .dash-side-label,
+        .dash-side-group-label {
+            opacity: 0;
+            transform: translateX(-0.375rem);
+            transition:
+                opacity 120ms ease-out,
+                transform 120ms ease-out;
+        }
+
+        .dash-rail-open .dash-side-label,
+        .dash-rail-open .dash-side-group-label {
+            opacity: 1;
+            transform: none;
+            transition:
+                opacity 220ms ease-out 90ms,
+                transform 260ms var(--dash-rail-ease) 90ms;
+        }
+
+        .dash-main-ctn {
+            margin-inline-start: calc(var(--sidebar-collapsed-width) + 1.5rem);
+            transition: margin-inline-start var(--dash-rail-time) var(--dash-rail-ease);
+        }
+
+        .dash-rail-open .dash-main-ctn {
+            margin-inline-start: calc(var(--sidebar-width) + 1.5rem);
+        }
+    }
+
+    /* --------------------------------------------------------------
+     | Login and password pages (as Filament's simple layout)
+     * -------------------------------------------------------------- */
+    .dash-simple {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        min-height: 100dvh;
+        padding: 4rem 1rem;
+    }
+
+    .dash-simple-card {
+        width: 100%;
+        max-width: 32rem;
+        padding: 3rem 1.5rem;
+    }
+
+    @media (min-width: 40rem) {
+        .dash-simple-card {
+            padding-inline: 3rem;
+        }
+    }
+
+    .dash-simple-tools {
+        position: fixed;
+        top: 0.75rem;
+        inset-inline-end: 0.75rem;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    /* --------------------------------------------------------------
+     | Fields (as Filament's input wrapper, label and error)
+     * -------------------------------------------------------------- */
+    .dash-label {
+        color: var(--text);
+        font-size: 0.875rem;
+        font-weight: 500;
+        line-height: 1.5rem;
+    }
+
+    .dash-input {
+        display: block;
+        width: 100%;
+        min-height: 2.25rem;
+        padding: 0.375rem 0.75rem;
+        border: 0;
+        border-radius: 0.5rem;
+        background: var(--dash-input-bg);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), inset 0 0 0 1px var(--dash-input-ring);
+        color: var(--text);
+        font-size: 0.875rem;
+        line-height: 1.5rem;
+        transition: box-shadow 75ms ease-out;
+    }
+
+    .dash-input::placeholder {
+        color: var(--fi-gray-400);
+    }
+
+    .dash-input:focus {
+        outline: none;
+        box-shadow: inset 0 0 0 2px var(--dash-button);
+    }
+
+    .dash-input[aria-invalid="true"] {
+        box-shadow: inset 0 0 0 1px var(--fi-danger);
+    }
+
+    .dash-input[aria-invalid="true"]:focus {
+        box-shadow: inset 0 0 0 2px var(--fi-danger);
+    }
+
+    select.dash-input {
+        padding-inline-end: 2.25rem;
+    }
+
+    select.dash-input option {
+        background: var(--dash-popover);
+        color: var(--text);
+    }
+
+    textarea.dash-input {
+        min-height: 6rem;
+    }
+
+    .dash-checkbox {
+        width: 1rem;
+        height: 1rem;
+        margin-top: 0.125rem;
+        border-radius: 0.25rem;
+        accent-color: var(--dash-button);
+    }
+
+    .dash-error {
+        margin-top: 0.5rem;
+        color: var(--fi-danger);
+        font-size: 0.875rem;
+    }
+
+    /* Stat cards: lift on hover (as .fi-wi-stats-overview-stat). */
+    .dash-stat {
+        transition:
+            transform 200ms ease-out,
+            box-shadow 200ms ease-out;
+    }
+
+    .dash-stat:hover,
+    .dash-stat:focus-within {
+        transform: translateY(-4px);
+    }
+}
+
+/*
+ * Buttons (<x-button>) in Filament's size and colours: 36px high, rounded-lg,
+ * white text on the primary colour. Unlayered, so it wins over the
+ * component's utility classes, only on the account pages.
+ */
+html.account-html :is(a, button).inline-flex.rounded-md.h-11 {
+    height: 2.25rem;
+    padding-inline: 0.75rem;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+}
+
+html.account-html .bg-accent.text-accent-contrast.h-11 {
+    background-color: var(--dash-button);
+    color: #ffffff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+
+html.account-html .bg-accent.text-accent-contrast.h-11:hover {
+    background-color: var(--dash-button-hover);
+    filter: none;
+}
+
+html.account-html .border.border-line.text-fg.h-11 {
+    border-color: transparent;
+    background: var(--dash-input-bg);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), inset 0 0 0 1px var(--dash-input-ring);
+}
+
+html.account-html .border.border-line.text-fg.h-11:hover {
+    background: var(--dash-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.account-html {
+        --dash-rail-time: 1ms;
+    }
+
+    .dash-stat,
+    .dash-side-link,
+    .dash-side-label,
+    .dash-side-group-label {
+        transition: none !important;
+    }
+
+    .dash-stat:hover,
+    .dash-stat:focus-within {
+        transform: none;
+    }
+}
+
+/* The file picker's button (CV upload) in the same style as the buttons. */
+html.account-html input[type="file"]::file-selector-button {
+    background-color: var(--dash-button);
+    color: #ffffff;
+    border-radius: 0.5rem;
+}
+
+/* ------------------------------------------------------------------
+ | Application journey (Phase 11 addition): the stage bar and the history
+ | on "My applications" (account/applications, App\Support\Account\ApplicationJourney).
+ | Stage states: done, current, open (not yet), skipped (not reached).
+ * ------------------------------------------------------------------ */
+.journey-track {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem 0.375rem;
+}
+
+@media (min-width: 40rem) {
+    .journey-track {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
+
+.journey-bar {
+    display: block;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--text) 10%, transparent);
+}
+
+.journey-label {
+    display: block;
+    margin-top: 0.5rem;
+    overflow: hidden;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.journey-stage[data-state="done"] .journey-bar,
+.journey-stage[data-state="current"] .journey-bar {
+    background: var(--accent);
+}
+
+.journey-stage[data-state="current"] .journey-bar {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent);
+}
+
+.journey-stage[data-state="done"] .journey-label {
+    color: var(--text);
+}
+
+.journey-stage[data-state="current"] .journey-label {
+    font-weight: 600;
+    color: var(--text);
+}
+
+.journey-stage[data-state="skipped"] .journey-bar {
+    background: repeating-linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--text) 16%, transparent) 0 0.25rem,
+        transparent 0.25rem 0.5rem
+    );
+}
+
+/* The decision: green for good news, a softer green for the Talent Network, grey when closed or withdrawn. */
+.journey-stage[data-outcome="neutral"] .journey-bar {
+    background: color-mix(in oklab, var(--accent) 55%, transparent);
+}
+
+.journey-stage[data-outcome="muted"] .journey-bar {
+    background: color-mix(in oklab, var(--text) 38%, transparent);
+    box-shadow: none;
+}
+
+.journey-move {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 1rem;
+    padding-bottom: 1rem;
+    padding-left: 1.5rem;
+}
+
+.journey-move[data-last] {
+    padding-bottom: 0;
+}
+
+/* The line to the next move. */
+.journey-move::before {
+    content: "";
+    position: absolute;
+    top: 1.2rem;
+    bottom: -0.35rem;
+    left: 0.3125rem;
+    width: 1px;
+    background: var(--line);
+}
+
+.journey-move[data-last]::before {
+    display: none;
+}
+
+.journey-dot {
+    position: absolute;
+    top: 0.4rem;
+    left: 0;
+    width: 0.6875rem;
+    height: 0.6875rem;
+    border: 2px solid var(--accent);
+    border-radius: 999px;
+}
+
+.journey-move[data-last] .journey-dot {
+    background: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 20%, transparent);
+}
+
+/* "How your application moved": closed until the candidate opens it. */
+.journey-summary {
+    display: flex;
+    min-height: 2.75rem;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text);
+    list-style: none;
+}
+
+.journey-summary::-webkit-details-marker {
+    display: none;
+}
+
+.journey-summary:hover {
+    color: var(--accent);
+}
+
+.journey-summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.journey-count {
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.journey-chevron {
+    margin-left: auto;
+    color: var(--text-muted);
+    transition: transform 200ms ease;
+}
+
+.journey-details[open] .journey-chevron {
+    transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .journey-chevron {
+        transition: none;
+    }
+}
+
+/* ------------------------------------------------------------------
+ | Inbox (Phase 11 addition): the unread count on the menu and the top bar,
+ | the list (account/inbox) and a message (account/inbox-message).
+ * ------------------------------------------------------------------ */
+.dash-inbox-btn {
+    position: relative;
+    margin-inline-start: 0;
+}
+
+.dash-inbox-btn[aria-current="page"] {
+    color: var(--accent);
+}
+
+.dash-inbox-count,
+.dash-side-count {
+    position: absolute;
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.125rem;
+    height: 1.125rem;
+    padding-inline: 0.25rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-size: 0.625rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.dash-inbox-count {
+    top: 0.125rem;
+    right: 0;
+}
+
+.dash-side-link {
+    position: relative;
+}
+
+/* On the icon's corner: visible on the slim rail and the open menu. */
+.dash-side-count {
+    top: 0.125rem;
+    left: 1.375rem;
+}
+
+.inbox-list {
+    overflow: hidden;
+    padding: 0;
+}
+
+.inbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+    min-height: 2.75rem;
+    padding: 1rem 1.25rem;
+    color: var(--text);
+    transition: background-color 150ms ease-out;
+}
+
+.inbox-row:hover {
+    background: var(--dash-hover);
+}
+
+.inbox-row:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.inbox-list > li + li {
+    border-top: 1px solid var(--line);
+}
+
+.inbox-dot {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: 0.4375rem;
+    border-radius: 999px;
+}
+
+.inbox-row[data-unread] .inbox-dot {
+    background: var(--accent);
+}
+
+.inbox-subject {
+    font-weight: 500;
+}
+
+.inbox-row[data-unread] .inbox-subject {
+    font-weight: 700;
+}
+
+.inbox-body {
+    color: var(--text);
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.inbox-body > * + * {
+    margin-top: 0.875rem;
+}
+
+.inbox-body a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.inbox-body ul,
+.inbox-body ol {
+    padding-left: 1.25rem;
+}
+
+.inbox-body ul {
+    list-style: disc;
+}
+
+.inbox-body ol {
+    list-style: decimal;
+}
+
+.inbox-body h1,
+.inbox-body h2,
+.inbox-body h3 {
+    font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .inbox-row {
+        transition: none;
+    }
+}
+
+/* Phones: room for the inbox button beside the language switch and the avatar. */
+@media (max-width: 29.99rem) {
+    .dash-topbar {
+        gap: 0.5rem;
+        padding-inline: 0.75rem;
+    }
+
+    .dash-brand {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .dash-topbar .ml-auto {
+        gap: 0.25rem;
+    }
+}
