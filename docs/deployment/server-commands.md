@@ -156,3 +156,4 @@ tail -30 storage/logs/laravel.log
 | `Routes cached, but no cached routes found for locale 'en'` | `optimize:clear` then `site:optimize` (never plain `optimize`) |
 | Home page says Not Found | `db:seed --force` (step 8) |
 | `Vite manifest not found` | Step 9 |
+| `cv-uploads/.../pages: Failed to open directory: Permission denied` | `queue` and `scheduler` must run as `www-data` (`user: www-data` in docker-compose.yaml). Then `sudo docker compose up -d` and step 7 |

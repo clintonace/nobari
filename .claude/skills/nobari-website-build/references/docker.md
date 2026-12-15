@@ -59,6 +59,9 @@ services:
       context: .
       dockerfile: docker/php/Dockerfile
     container_name: nobari-queue
+    # Same user as php-fpm (www-data): files the jobs write (CV scans, page
+    # images) must be readable by the website. As root they are not, on Linux.
+    user: www-data
     command: php artisan queue:work --tries=3 --timeout=120
     restart: always
     volumes:
@@ -73,6 +76,7 @@ services:
       context: .
       dockerfile: docker/php/Dockerfile
     container_name: nobari-scheduler
+    user: www-data
     command: php artisan schedule:work
     restart: always
     volumes:
